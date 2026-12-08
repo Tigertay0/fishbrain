@@ -17,6 +17,8 @@ const load = (): Promise<void> =>
       current = mergeSettings(row?.value)
       loaded = true
       emit()
+      // A row saved by an older version may still hold an exact position: take it off disk now.
+      if (row?.value.lastFix) return db.settings.put({ key: 'app', value: { ...current, lastFix: undefined } }).then(() => {})
     })
     .catch(() => {}) // IndexedDB unavailable: run on defaults in memory
 const ready = load()
