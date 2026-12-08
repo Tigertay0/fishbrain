@@ -39,9 +39,10 @@ type Block = { time: string[]; [variable: string]: (number | null)[] | string[] 
 const HOURLY = 'temperature_2m,precipitation_probability,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_gusts_10m'
 const DAILY = 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max'
 
+/** Weather is the same for miles around, so a lookup only ever sends the point rounded to 0.1 degree (about 10 km). */
 export function forecastUrl(lat: number, lon: number): string {
   return (
-    `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}` +
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(1)}&longitude=${lon.toFixed(1)}` +
     `&hourly=${HOURLY}&daily=${DAILY}&timezone=auto&past_days=1&forecast_days=7&wind_speed_unit=kmh`
   )
 }

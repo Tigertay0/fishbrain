@@ -33,8 +33,19 @@ export async function updateSettings(patch: Partial<AppSettings>): Promise<AppSe
   if (!loaded) await (retry ??= load().finally(() => (retry = undefined)))
   current = { ...current, ...patch }
   emit()
-  if (loaded) await db.settings.put({ key: 'app', value: current })
+  // The last GPS fix is an exact position that is only useful for a few hours: it stays in memory.
+  if (loaded) await db.settings.put({ key: 'app', value: { ...current, lastFix: undefined } })
   return current
+}
+
+/** "Delete all my data": every table, including the settings row (map position, API key), all or nothing. */
+export async function wipeAll(): Promise<void> {
+  await ready
+  const tables = [db.catches, db.photos, db.markers, db.streamNotes, db.offlineAreas, db.apiCache, db.settings]
+  // All or nothing: a half-done wipe would leave photos without catches, or catches without photos.
+  await db.transaction('rw', tables, () => Promise.all(tables.map((t) => t.clear())))
+  current = DEFAULT_SETTINGS
+  emit()
 }
 
 export function useSettings(): AppSettings {

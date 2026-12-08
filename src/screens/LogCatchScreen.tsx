@@ -14,7 +14,7 @@ import { LURES, METHODS, SPECIES_NAMES } from '../lib/species'
 import { lengthInputValue, lengthUnit, parseLength, parseWeight, weightInputValue, weightUnit } from '../lib/units'
 
 export const PRIVACY_TEXT: Record<Privacy, { label: string; detail: string }> = {
-  exact: { label: 'Exact spot', detail: 'Saves the exact point. It still never leaves this device.' },
+  exact: { label: 'Exact spot', detail: 'Saves the exact point on this device. Weather lookups send only a position rounded to about 10 km.' },
   water: { label: 'Water only', detail: 'Saves the water name and a point rounded to about 1 km.' },
   hidden: { label: 'Hidden', detail: 'Saves no location at all. Weather is still looked up, then the point is thrown away.' },
 }

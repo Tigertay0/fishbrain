@@ -4,7 +4,7 @@ import { Download, Trash2, Upload } from 'lucide-react'
 import { Button, Field, inputClass, Page, Segmented } from '../components/ui'
 import { useToast } from '../components/Toast'
 import { db, type Privacy } from '../lib/db'
-import { updateSettings, useSettings } from '../lib/settings'
+import { updateSettings, useSettings, wipeAll } from '../lib/settings'
 import { buildExport, catchesCsv, download, importExport } from '../lib/transfer'
 import { formatBytes, storageEstimate } from '../lib/offline'
 import { requestPersistence } from '../lib/catches'
@@ -68,16 +68,14 @@ export function SettingsScreen() {
   }
 
   const wipe = async () => {
-    if (!confirm('Delete every catch, photo, marker and note on this device? Export first if you want a copy.')) return
-    const tables = [db.catches, db.photos, db.markers, db.streamNotes, db.offlineAreas, db.apiCache]
+    if (!confirm('Delete every catch, photo, marker and note on this device, and reset your settings (including a saved API key)? Export first if you want a copy.')) return
     try {
-      // All or nothing: a half-done wipe would leave photos without catches, or catches without photos.
-      await db.transaction('rw', tables, () => Promise.all(tables.map((t) => t.clear())))
+      await wipeAll()
     } catch {
       toast('Could not delete your data. Nothing was removed.', 'error')
       return
     }
-    toast('All data deleted from this device')
+    toast('Your data and settings are deleted from this device')
   }
 
   return (
